@@ -44,6 +44,10 @@ const initialRecords = [
   },
 ]
 
+function normalizePhone(value) {
+  return String(value || '').replace(/\D/g, '')
+}
+
 function readAdminAuth() {
   try {
     return JSON.parse(localStorage.getItem(STORAGE_ADMIN_AUTH) || 'null')
@@ -58,6 +62,7 @@ export default function AdminDashboard({ lang = 'en' }) {
   const [adminAuth, setAdminAuth] = useState(readAdminAuth)
   const [authInput, setAuthInput] = useState({
     staffLabel: 'Assistant — Daratana Chamber',
+    phone: '',
     password: '',
     confirmPassword: '',
   })
@@ -114,6 +119,18 @@ export default function AdminDashboard({ lang = 'en' }) {
   const handleSetPassword = (e) => {
     e.preventDefault()
     setAuthError('')
+
+    const cleanName = authInput.staffLabel.trim()
+    const cleanPhone = normalizePhone(authInput.phone)
+
+    if (!cleanName) {
+      setAuthError(isBn ? 'অ্যাডমিন / অ্যাসিস্ট্যান্টের নাম দিন।' : 'Enter admin or assistant name.')
+      return
+    }
+    if (cleanPhone.length < 10) {
+      setAuthError(isBn ? 'সঠিক ফোন নম্বর দিন।' : 'Enter a valid phone number.')
+      return
+    }
     if (authInput.password.length < 6) {
       setAuthError(
         isBn ? 'পাসওয়ার্ড অন্তত ৬ অক্ষরের হতে হবে।' : 'Password must be at least 6 characters.'
@@ -126,7 +143,8 @@ export default function AdminDashboard({ lang = 'en' }) {
     }
 
     const saved = {
-      staffLabel: authInput.staffLabel.trim() || 'Admin / Assistant',
+      staffLabel: cleanName,
+      phone: cleanPhone,
       password: authInput.password,
     }
     try {
@@ -144,10 +162,31 @@ export default function AdminDashboard({ lang = 'en' }) {
   const handleAdminLogin = (e) => {
     e.preventDefault()
     setAuthError('')
-    if (!adminAuth || authInput.password !== adminAuth.password) {
-      setAuthError(isBn ? 'ভুল পাসওয়ার্ড। প্রবেশ করা যাবে না।' : 'Wrong password. Access denied.')
+
+    const cleanName = authInput.staffLabel.trim().toLowerCase()
+    const cleanPhone = normalizePhone(authInput.phone)
+
+    if (!adminAuth) {
+      setAuthError(isBn ? 'অ্যাডমিন অ্যাকাউন্ট সেট করা নেই।' : 'Admin account is not set up.')
       return
     }
+
+    const savedName = String(adminAuth.staffLabel || '').trim().toLowerCase()
+    const savedPhone = normalizePhone(adminAuth.phone)
+
+    if (
+      cleanName !== savedName ||
+      cleanPhone !== savedPhone ||
+      authInput.password !== adminAuth.password
+    ) {
+      setAuthError(
+        isBn
+          ? 'নাম, ফোন নম্বর বা পাসওয়ার্ড মিলছে না। প্রবেশ করা যাবে না।'
+          : 'Name, phone number, or password does not match. Access denied.'
+      )
+      return
+    }
+
     setLoggedIn(true)
     setAuthInput((prev) => ({ ...prev, password: '' }))
     setShowPassword(false)
@@ -229,17 +268,17 @@ export default function AdminDashboard({ lang = 'en' }) {
           </span>
           <h1 className="mt-4 font-serif text-2xl font-bold">
             {isSetup
-              ? isBn ? 'অ্যাডমিন পাসওয়ার্ড সেট করুন' : 'Set Admin Password'
+              ? isBn ? 'অ্যাডমিন অ্যাকাউন্ট সেট করুন' : 'Set Admin Account'
               : isBn ? 'অ্যাডমিন / অ্যাসিস্ট্যান্ট লগইন' : 'Admin Sign In'}
           </h1>
           <p className="mt-1 text-xs text-blue-100/85">
             {isSetup
               ? isBn
-                ? 'একবার পাসওয়ার্ড সেট করলে এরপর শুধু ওই পাসওয়ার্ড দিয়েই ড্যাশবোর্ডে ঢোকা যাবে।'
-                : 'Set your password once; afterwards only that password unlocks the dashboard.'
+                ? 'একবার নাম, ফোন নম্বর ও পাসওয়ার্ড সেট করলে এরপর শুধু ওই তথ্য দিয়েই ড্যাশবোর্ডে ঢোকা যাবে।'
+                : 'Set name, phone number, and password once; afterwards only matching credentials unlock the dashboard.'
               : isBn
-                ? 'ড্যাশবোর্ডে প্রবেশ করতে সেট করা পাসওয়ার্ড দিন।'
-                : 'Enter the configured password to unlock records management.'}
+                ? 'ড্যাশবোর্ডে প্রবেশ করতে সেট করা নাম, ফোন নম্বর ও পাসওয়ার্ড দিন।'
+                : 'Enter your registered name, phone number, and password to unlock records management.'}
           </p>
 
           <form onSubmit={isSetup ? handleSetPassword : handleAdminLogin} className="mt-5 space-y-4">
@@ -249,20 +288,33 @@ export default function AdminDashboard({ lang = 'en' }) {
               </div>
             )}
 
-            {isSetup && (
-              <div>
-                <label className="mb-1.5 block text-xs font-semibold text-sky-200">
-                  {isBn ? 'অ্যাসিস্ট্যান্ট / চেম্বার নাম' : 'Staff / Chamber Label'}
-                </label>
-                <input
-                  type="text"
-                  required
-                  value={authInput.staffLabel}
-                  onChange={(e) => setAuthInput({ ...authInput, staffLabel: e.target.value })}
-                  className="w-full rounded-xl border border-white/20 bg-white/10 px-4 py-2.5 text-sm text-white outline-none transition focus:border-sky-300 focus:shadow-[0_0_0_4px_rgba(56,189,248,0.18)]"
-                />
-              </div>
-            )}
+            <div>
+              <label className="mb-1.5 block text-xs font-semibold text-sky-200">
+                {isBn ? 'অ্যাডমিন / অ্যাসিস্ট্যান্টের নাম *' : 'Admin / Staff Name *'}
+              </label>
+              <input
+                type="text"
+                required
+                value={authInput.staffLabel}
+                onChange={(e) => setAuthInput({ ...authInput, staffLabel: e.target.value })}
+                placeholder={isBn ? 'যেমন: ফারহানা / দারাতানা চেম্বার' : 'e.g., Assistant — Daratana Chamber'}
+                className="w-full rounded-xl border border-white/20 bg-white/10 px-4 py-2.5 text-sm text-white outline-none transition focus:border-sky-300 focus:shadow-[0_0_0_4px_rgba(56,189,248,0.18)]"
+              />
+            </div>
+
+            <div>
+              <label className="mb-1.5 block text-xs font-semibold text-sky-200">
+                {isBn ? 'ফোন নম্বর *' : 'Phone Number *'}
+              </label>
+              <input
+                type="tel"
+                required
+                value={authInput.phone}
+                onChange={(e) => setAuthInput({ ...authInput, phone: e.target.value })}
+                placeholder="01XXXXXXXXX"
+                className="w-full rounded-xl border border-white/20 bg-white/10 px-4 py-2.5 text-sm text-white outline-none transition focus:border-sky-300 focus:shadow-[0_0_0_4px_rgba(56,189,248,0.18)]"
+              />
+            </div>
 
             <div>
               <label className="mb-1.5 block text-xs font-semibold text-sky-200">
@@ -323,7 +375,7 @@ export default function AdminDashboard({ lang = 'en' }) {
               className="w-full rounded-xl bg-white px-5 py-3 text-sm font-bold text-[#0e2a6e] shadow-lg transition-all duration-200 hover:-translate-y-0.5 hover:bg-sky-50 hover:shadow-xl active:translate-y-0"
             >
               {isSetup
-                ? isBn ? 'পাসওয়ার্ড সেভ ও প্রবেশ' : 'Save Password & Enter'
+                ? isBn ? 'অ্যাকাউন্ট সেভ ও প্রবেশ' : 'Save Account & Enter'
                 : isBn ? 'লগইন করুন' : 'Sign In'}
             </button>
           </form>
@@ -347,6 +399,7 @@ export default function AdminDashboard({ lang = 'en' }) {
           <div>
             <div className="text-xs font-bold tracking-wider text-sky-200 uppercase">
               {adminAuth?.staffLabel || 'Admin'}
+              {adminAuth?.phone ? ` · ${adminAuth.phone}` : ''}
             </div>
             <h1 className="font-serif text-2xl font-extrabold sm:text-3xl">
               {isBn ? 'রোগীর প্রেসক্রিপশন ও রিপোর্ট ম্যানেজমেন্ট' : 'Patient Records Management'}
@@ -359,7 +412,10 @@ export default function AdminDashboard({ lang = 'en' }) {
             </span>
             <button
               type="button"
-              onClick={() => setLoggedIn(false)}
+              onClick={() => {
+                setLoggedIn(false)
+                setAuthInput((prev) => ({ ...prev, password: '', confirmPassword: '' }))
+              }}
               className="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-white/10 px-3.5 py-1 text-xs font-bold text-white transition hover:-translate-y-0.5 hover:bg-white/20"
             >
               <LogOut className="h-3.5 w-3.5" />

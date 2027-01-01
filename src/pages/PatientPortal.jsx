@@ -122,8 +122,8 @@ export default function PatientPortal({ lang = 'en' }) {
       if (existing) {
         setError(
           isBn
-            ? 'এই আইডিতে আগে থেকেই পাসওয়ার্ড সেট করা আছে। লগইন করুন।'
-            : 'A password is already set for this ID. Please sign in.'
+            ? 'এই আইডিতে আগে থেকেই অ্যাকাউন্ট আছে। লগইন করুন।'
+            : 'An account already exists for this ID. Please sign in.'
         )
         return
       }
@@ -138,8 +138,8 @@ export default function PatientPortal({ lang = 'en' }) {
     if (!existing) {
       setError(
         isBn
-          ? 'এই আইডির পাসওয়ার্ড এখনো সেট করা হয়নি। প্রথমে পাসওয়ার্ড সেট করুন।'
-          : 'No password set for this ID yet. Set one first.'
+          ? 'এই আইডির কোনো অ্যাকাউন্ট নেই। আগে অ্যাকাউন্ট তৈরি করুন।'
+          : 'No account found for this ID. Create an account first.'
       )
       return
     }
@@ -231,7 +231,7 @@ export default function PatientPortal({ lang = 'en' }) {
                   : 'text-slate-600 hover:text-slate-900'
               }`}
             >
-              {isBn ? 'প্রথমবার পাসওয়ার্ড সেট' : 'Set Password'}
+              {isBn ? 'অ্যাকাউন্ট তৈরি করুন' : 'Create Account'}
             </button>
           </div>
 
@@ -302,7 +302,7 @@ export default function PatientPortal({ lang = 'en' }) {
               <KeyRound className="h-4 w-4" />
               <span>
                 {mode === 'register'
-                  ? isBn ? 'পাসওয়ার্ড সেট ও প্রবেশ' : 'Set Password & Enter'
+                  ? isBn ? 'অ্যাকাউন্ট তৈরি ও প্রবেশ' : 'Create Account'
                   : isBn ? 'লগইন করুন' : 'Sign In'}
               </span>
             </button>
