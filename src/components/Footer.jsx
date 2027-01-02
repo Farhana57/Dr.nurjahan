@@ -101,7 +101,7 @@ export default function Footer({ lang: externalLang, setLang: setExternalLang })
   const waHref = `https://wa.me/88${whatsappPhone.replace(/[^0-9]/g, '')}`
 
   return (
-    <footer className="relative mt-16 overflow-hidden bg-gradient-to-br from-[#0b225c] via-[#173f9e] to-[#0e2a6e] pb-20 text-slate-200 sm:pb-8">
+    <footer className="relative mt-16 overflow-hidden rounded-t-3xl border-t border-sky-300/25 bg-gradient-to-br from-[#0b225c] via-[#173f9e] to-[#0e2a6e] pb-20 text-slate-200 shadow-[0_-18px_45px_-18px_rgba(9,27,71,0.4)] sm:pb-8 md:rounded-t-[36px]">
       <div className="pointer-events-none absolute -top-24 -right-24 h-72 w-72 rounded-full bg-sky-400/15 blur-3xl" />
       <div className="pointer-events-none absolute -bottom-24 -left-24 h-72 w-72 rounded-full bg-blue-300/10 blur-3xl" />
 
